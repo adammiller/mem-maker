@@ -1,0 +1,29 @@
+[workspace]
+resolver = "3"
+members = ["crates/*", "xtask"]
+# `picker-mac` (M10) is deliberately not a member yet: Rune pins several of its dependencies
+# through a workspace-wide `[patch.crates-io]` block, so the spike gets its own nested workspace
+# rather than dictating the core crates' dependency graph.
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+license = "MIT"
+repository = "https://github.com/adammiller/mem-maker"
+
+[workspace.dependencies]
+anyhow = "1.0"
+blake3 = "1.8"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+image = { version = "0.25", default-features = false, features = ["jpeg", "png"] }
+image_hasher = "3.1"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+missing_debug_implementations = "warn"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
