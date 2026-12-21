@@ -337,13 +337,13 @@ pub const FIXTURES: &[Fixture] = &[
         notes: "stored 640x480 with orientation 6; upright is 480x640" },
 
     // --- Non-photos: excluded from picks, still counted in the loss table. ---------------------
-    Fixture { path: "png/Screenshot_2026-06-01.png", kind: Kind::Png, role: Role::Screenshot,
+    Fixture { path: "png/Screenshot_2026-06-01_10.20.30.png", kind: Kind::Png, role: Role::Screenshot,
         style: Style::Screen, seed: 121, size: (1179, 2556), ops: &[], jpeg_quality: 0, camera: None,
         exif_kind: ExifKind::None, orientation: 1, time: Some(("2026-06-01T10:20:30", None)),
         time_source: "filename", group: "screenshot", event: "screenshot", burst: "ss_b1",
         quality: &["screenshot"], verdict: "excluded", committed: false,
-        notes: "phone screen dimensions and no camera: confirmed screenshot" },
-    Fixture { path: "png/received_meme.png", kind: Kind::Png, role: Role::ScreenshotSuspect,
+        notes: "iOS screenshot name, phone screen dimensions, no camera: confirmed screenshot" },
+    Fixture { path: "png/2026-06-02_190500_received.png", kind: Kind::Png, role: Role::ScreenshotSuspect,
         style: Style::Screen, seed: 122, size: (800, 600), ops: &[], jpeg_quality: 0, camera: None,
         exif_kind: ExifKind::None, orientation: 1, time: Some(("2026-06-02T19:05:00", None)),
         time_source: "filename", group: "received", event: "received", burst: "rc_b1",

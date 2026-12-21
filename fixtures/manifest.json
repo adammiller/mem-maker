@@ -242,15 +242,15 @@
       "generated": true
     },
     {
-      "path": "png/Screenshot_2026-06-01.png",
-      "bytes": 62238,
-      "blake3": "bdab9cbffa4bc4cb4478bbc67eb250e90ec173053d194d60d76b14180f0b3078",
+      "path": "png/2026-06-02_190500_received.png",
+      "bytes": 13331,
+      "blake3": "020d5f1265dcd2316cef820199880114dcb2386a65b91f2a0acb2619bab421bb",
       "generated": true
     },
     {
-      "path": "png/received_meme.png",
-      "bytes": 13331,
-      "blake3": "020d5f1265dcd2316cef820199880114dcb2386a65b91f2a0acb2619bab421bb",
+      "path": "png/Screenshot_2026-06-01_10.20.30.png",
+      "bytes": 62238,
+      "blake3": "bdab9cbffa4bc4cb4478bbc67eb250e90ec173053d194d60d76b14180f0b3078",
       "generated": true
     }
   ]

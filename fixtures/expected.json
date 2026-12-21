@@ -860,7 +860,27 @@
       "notes": "minimal MP4 container: enough for the index to skip, not decodable"
     },
     {
-      "file": "png/Screenshot_2026-06-01.png",
+      "file": "png/2026-06-02_190500_received.png",
+      "kind": "png",
+      "role": "screenshot_suspect",
+      "scene": "screen",
+      "group": "received",
+      "quality": [],
+      "expected_verdict": "keep",
+      "width": 800,
+      "height": 600,
+      "orientation": 1,
+      "captured_at": "2026-06-02T19:05:00",
+      "captured_at_utc": null,
+      "utc_offset_min": null,
+      "time_source": "filename",
+      "event": "received",
+      "burst": "rc_b1",
+      "dhash64": "6931322c931323a3",
+      "notes": "PNG with no camera, ordinary size: flagged, not dropped"
+    },
+    {
+      "file": "png/Screenshot_2026-06-01_10.20.30.png",
       "kind": "png",
       "role": "screenshot",
       "scene": "screen",
@@ -879,27 +899,7 @@
       "event": "screenshot",
       "burst": "ss_b1",
       "dhash64": "2d5d1b6c6323d667",
-      "notes": "phone screen dimensions and no camera: confirmed screenshot"
-    },
-    {
-      "file": "png/received_meme.png",
-      "kind": "png",
-      "role": "screenshot_suspect",
-      "scene": "screen",
-      "group": "received",
-      "quality": [],
-      "expected_verdict": "keep",
-      "width": 800,
-      "height": 600,
-      "orientation": 1,
-      "captured_at": "2026-06-02T19:05:00",
-      "captured_at_utc": null,
-      "utc_offset_min": null,
-      "time_source": "filename",
-      "event": "received",
-      "burst": "rc_b1",
-      "dhash64": "6931322c931323a3",
-      "notes": "PNG with no camera, ordinary size: flagged, not dropped"
+      "notes": "iOS screenshot name, phone screen dimensions, no camera: confirmed screenshot"
     }
   ]
 }
