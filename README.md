@@ -20,6 +20,24 @@ xtask/             # repo tasks: fixture generation
 fixtures/          # generated test images + their ground truth
 ```
 
+## The picker CLI
+
+The catalog is a SQLite file on the Mac. It is built once from the mounted share and then kept in
+sync, so every later stage reads local disk and touches the NAS only for changes.
+
+```console
+# Build or update the catalog. Reads only the head and tail of each new or changed file.
+cargo run -p picker-cli -- index sync --root /Volumes/photo
+
+# What is in it.
+cargo run -p picker-cli -- index status --root /Volumes/photo
+cargo run -p picker-cli -- index status --root /Volumes/photo --json
+```
+
+The index defaults to `~/Library/Application Support/PhotoPicker/<library>/index.sqlite`; pass
+`--index` to put it somewhere else. `--exclude` leaves a library-relative folder alone entirely,
+which is how the answer-key exports stay out of the catalog.
+
 ## Tasks
 
 ```console
