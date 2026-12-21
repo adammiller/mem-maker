@@ -476,7 +476,6 @@ fn a_photo_with_no_time_at_all_falls_back_to_its_modification_time() {
 #[test]
 fn the_catalog_reports_its_schema_version() {
     let index = Index::open_in_memory().expect("index");
-    assert_eq!(index.version().expect("version"), 1);
     assert_eq!(
         index.version().expect("version"),
         i64::from(picker_core::SCHEMA_VERSION)

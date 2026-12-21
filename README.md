@@ -38,6 +38,24 @@ The index defaults to `~/Library/Application Support/PhotoPicker/<library>/index
 `--index` to put it somewhere else. `--exclude` leaves a library-relative folder alone entirely,
 which is how the answer-key exports stay out of the catalog.
 
+## Previews
+
+Preview files live in a `cache` directory beside the index and are addressed by fingerprint, so a
+renamed original keeps its rendition.
+
+```console
+# Produce the grid and working previews a review screen needs.
+cargo run -p picker-cli -- previews warm --root /Volumes/photo \
+    --from 2026-01-01 --to 2027-01-01 --size grid --size working
+```
+
+Each preview comes from the cheapest source that can satisfy it: the cache, a preview embedded in
+the file, or a full decode. Cached previews are capped at 20 GB, evicting least recently used first.
+
+> **HEIC is not decoded yet.** iPhone originals need a platform decoder (ImageIO on macOS, or
+> libheif); this build has neither, so those files report `no decoder for heic files in this build`
+> and produce no preview. Everything else — JPEG, PNG, TIFF, WebP — works.
+
 ## Tasks
 
 ```console

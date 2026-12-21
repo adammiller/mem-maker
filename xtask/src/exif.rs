@@ -27,6 +27,8 @@ pub struct ExifFields {
     pub orientation: u16,
     pub pixel_x: u32,
     pub pixel_y: u32,
+    /// A JPEG to store as IFD1's thumbnail, the way a camera stores a preview beside the original.
+    pub thumbnail: Option<Vec<u8>>,
 }
 
 const TYPE_ASCII: u16 = 2;
@@ -38,6 +40,8 @@ const TAG_MODEL: u16 = 0x0110;
 const TAG_ORIENTATION: u16 = 0x0112;
 const TAG_DATETIME: u16 = 0x0132;
 const TAG_EXIF_IFD: u16 = 0x8769;
+const TAG_THUMBNAIL_OFFSET: u16 = 0x0201;
+const TAG_THUMBNAIL_LENGTH: u16 = 0x0202;
 const TAG_DATETIME_ORIGINAL: u16 = 0x9003;
 const TAG_OFFSET_TIME: u16 = 0x9010;
 const TAG_OFFSET_TIME_ORIGINAL: u16 = 0x9011;
@@ -100,8 +104,8 @@ fn data_len(entries: &[Entry]) -> u32 {
     total
 }
 
-/// Serialize one IFD at `base` (its offset from the start of the TIFF header).
-fn write_ifd(entries: &[Entry], base: u32, out: &mut Vec<u8>) {
+/// Serialize one IFD at `base` (its offset from the start of the TIFF header), pointing at `next`.
+fn write_ifd(entries: &[Entry], base: u32, next: u32, out: &mut Vec<u8>) {
     let data_start = base + ifd_len(entries);
     let mut data: Vec<u8> = Vec::new();
 
@@ -123,7 +127,7 @@ fn write_ifd(entries: &[Entry], base: u32, out: &mut Vec<u8>) {
             }
         }
     }
-    out.extend_from_slice(&0_u32.to_le_bytes());
+    out.extend_from_slice(&next.to_le_bytes());
     out.extend_from_slice(&data);
 }
 
@@ -164,17 +168,32 @@ pub fn app1_segment(fields: &ExifFields) -> Vec<u8> {
 
     let ifd0_base = 8;
     let exif_base = ifd0_base + ifd_len(&ifd0) + data_len(&ifd0);
+    let ifd1_base = exif_base + ifd_len(&exif_entries) + data_len(&exif_entries);
 
     if let Some(pointer) = ifd0.last_mut() {
         pointer.value = exif_base.to_le_bytes().to_vec();
     }
 
+    // IFD1 holds the thumbnail. Both of its tags are inline, so the thumbnail itself sits directly
+    // after the IFD.
+    let thumbnail = fields.thumbnail.as_deref().unwrap_or(&[]);
+    let thumbnail_offset = ifd1_base + ifd_len(&thumbnail_ifd(0, 0));
+    let ifd1 = thumbnail_ifd(
+        thumbnail_offset,
+        u32::try_from(thumbnail.len()).unwrap_or(0),
+    );
+    let next_ifd = if thumbnail.is_empty() { 0 } else { ifd1_base };
+
     let mut tiff = Vec::new();
     tiff.extend_from_slice(b"II");
     tiff.extend_from_slice(&0x002A_u16.to_le_bytes());
     tiff.extend_from_slice(&ifd0_base.to_le_bytes());
-    write_ifd(&ifd0, ifd0_base, &mut tiff);
-    write_ifd(&exif_entries, exif_base, &mut tiff);
+    write_ifd(&ifd0, ifd0_base, next_ifd, &mut tiff);
+    write_ifd(&exif_entries, exif_base, 0, &mut tiff);
+    if !thumbnail.is_empty() {
+        write_ifd(&ifd1, ifd1_base, 0, &mut tiff);
+        tiff.extend_from_slice(thumbnail);
+    }
 
     let mut segment = Vec::new();
     segment.extend_from_slice(&[0xFF, 0xE1]);
@@ -184,6 +203,13 @@ pub fn app1_segment(fields: &ExifFields) -> Vec<u8> {
     segment.extend_from_slice(b"Exif\0\0");
     segment.extend_from_slice(&tiff);
     segment
+}
+
+fn thumbnail_ifd(offset: u32, length: u32) -> Vec<Entry> {
+    vec![
+        long(TAG_THUMBNAIL_OFFSET, offset),
+        long(TAG_THUMBNAIL_LENGTH, length),
+    ]
 }
 
 /// Splice an APP1 segment directly after the JPEG start-of-image marker.
