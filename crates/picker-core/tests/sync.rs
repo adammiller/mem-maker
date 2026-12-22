@@ -328,19 +328,14 @@ fn metadata_reads_run_in_parallel() {
         workers: 16,
         ..SyncOpts::default()
     };
-    let started = std::time::Instant::now();
     complete(sync(&source, &mut index, &options).expect("sync"));
 
+    // Concurrent reads are the property; a wall-clock bound would only add a way to fail on a
+    // busy shared runner, since the sleeps overlap whether or not the CPU has a spare core.
     assert!(
         source.peak_in_flight() >= 8,
         "expected at least 8 concurrent reads with 16 workers, saw {}",
         source.peak_in_flight()
-    );
-    // A serial run would need at least 40 files x 2 reads x 10 ms = 800 ms.
-    assert!(
-        started.elapsed() < Duration::from_millis(800),
-        "the sync serialised: {:?}",
-        started.elapsed()
     );
 }
 
