@@ -12,5 +12,14 @@ publish = false
 workspace = true
 
 [dependencies]
+anyhow.workspace = true
+blake3.workspace = true
+chrono.workspace = true
+nom-exif = "3.8"
+rusqlite = { version = "0.40", features = ["bundled"] }
+serde.workspace = true
+thiserror = "2"
 
 [dev-dependencies]
+serde_json.workspace = true
+tempfile = "3"

@@ -12,5 +12,10 @@ publish = false
 workspace = true
 
 [dependencies]
+anyhow.workspace = true
+chrono.workspace = true
+clap = { version = "4", features = ["derive"] }
+picker-core = { path = "../picker-core" }
+serde_json.workspace = true
 
 [dev-dependencies]

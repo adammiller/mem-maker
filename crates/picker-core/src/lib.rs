@@ -1,8 +1,22 @@
 //! Core picker logic: catalog, bucketing, stacking, quality, picking and evaluation.
 //!
-//! This crate is deliberately free of UI, network and platform-specific code, so every pipeline
-//! stage can be exercised on a laptop with no NAS and no API key. It is filled in from M1 onward;
-//! M0 only establishes the workspace and the fixture tooling.
+//! This crate is deliberately free of UI, network and platform-specific code. It holds the local
+//! catalog and the stage that keeps it in sync with the library; every later stage reads the catalog
+//! and nothing else, so the pipeline can be re-run and tested without a NAS.
 
-/// The index schema version this build expects. Real migrations arrive with the index in M1.
-pub const SCHEMA_VERSION: u32 = 0;
+pub mod exifread;
+pub mod index;
+pub mod model;
+pub mod scan;
+pub mod source;
+pub mod sync;
+
+/// The index schema version this build writes.
+pub const SCHEMA_VERSION: u32 = 1;
+
+pub use index::{Folder, Index, IndexStats};
+pub use model::{MediaKind, Photo, TimeSource};
+pub use source::{
+    DirEntry, EntryKind, EntryMeta, FileRef, LocalFs, Source, SourceReader, default_index_path,
+};
+pub use sync::{SyncOpts, SyncOutcome, SyncStats, sync};
