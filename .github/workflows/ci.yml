@@ -17,7 +17,10 @@ jobs:
         os: [ubuntu-latest, macos-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      # v4 cannot check out a SHA-256 repository: it initialises a SHA-1 workspace and then asks
+      # the server for a SHA-256 object id, which comes back as "couldn't find remote ref".
+      # This repository uses SHA-256 object ids, so the version matters.
+      - uses: actions/checkout@v7
 
       - uses: dtolnay/rust-toolchain@master
         with:
