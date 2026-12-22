@@ -1,0 +1,257 @@
+{
+  "generated_by": "cargo xtask gen-fixtures",
+  "toolchain": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+  "dependencies": {
+    "blake3": "1.8.9",
+    "image": "0.25.9",
+    "image_hasher": "3.1.1"
+  },
+  "files": [
+    {
+      "path": "heic/2026-07-04_183000.heic",
+      "bytes": 70495,
+      "blake3": "52103a466890f2fb844c6201458480e2c3fa31fc6c78829a015dcbe7703cfb1a",
+      "generated": false
+    },
+    {
+      "path": "heic/IMG_0002.HEIC",
+      "bytes": 70552,
+      "blake3": "e7b4d272780f2ff5fe747399dbed11b697cd94110e80a5dca72d8a484516da42",
+      "generated": false
+    },
+    {
+      "path": "jpeg/2026-03-14_091500_garden.jpg",
+      "bytes": 123930,
+      "blake3": "a9ff4b93421adb5e6084aebb325ad77b03f91516157855ac25699a6b5f013461",
+      "generated": true
+    },
+    {
+      "path": "jpeg/beach_01.jpg",
+      "bytes": 26178,
+      "blake3": "8b971ac4452ec0b8d99e0980421c99b91f0f9dedc5ecdb288820430ec4942db6",
+      "generated": true
+    },
+    {
+      "path": "jpeg/beach_02.jpg",
+      "bytes": 10697,
+      "blake3": "f937455ef7a503c637a9b5f0f044bbc79f1f91e007199146bef5e9700d8a82b4",
+      "generated": true
+    },
+    {
+      "path": "jpeg/beach_03.jpg",
+      "bytes": 83140,
+      "blake3": "6a53a318e0505ca9d9e7a2ed7614867664d69275b6a1949b95f0ed2f257ee8c9",
+      "generated": true
+    },
+    {
+      "path": "jpeg/cake_01.jpg",
+      "bytes": 120296,
+      "blake3": "a030da2c4d9d968550080aafd991cdb389e07a34ede71805c699c5baf2800842",
+      "generated": true
+    },
+    {
+      "path": "jpeg/cake_02.jpg",
+      "bytes": 23544,
+      "blake3": "a4a4fa8251e3bb17fc7b830a851c4fa5c6b48d74f4a4a43b4c169c0e39a41088",
+      "generated": true
+    },
+    {
+      "path": "jpeg/cake_03.jpg",
+      "bytes": 111197,
+      "blake3": "586666fad69a0cb84aa43a17a8cc04933690c3077925046a829e53e5c2df536d",
+      "generated": true
+    },
+    {
+      "path": "jpeg/chain_a.jpg",
+      "bytes": 130970,
+      "blake3": "5464904515191a4e6f52b420abf7b1f1d8d1d63df41b117f1a16b1ae6f90de0f",
+      "generated": true
+    },
+    {
+      "path": "jpeg/chain_b.jpg",
+      "bytes": 130079,
+      "blake3": "c035b2512cbcb0f68a3f06a377d1c49c317f53ea7d84297dd78bddbf6189e60e",
+      "generated": true
+    },
+    {
+      "path": "jpeg/chain_c.jpg",
+      "bytes": 128239,
+      "blake3": "09ea82bc0d7cd28471e1ae5dda6f7f9c9f01a9d2882a3bd518ec46a0810f8a99",
+      "generated": true
+    },
+    {
+      "path": "jpeg/create_date_only.jpg",
+      "bytes": 121768,
+      "blake3": "c4cb65df5bd1eaafed4bea78755130e6c6510e1974677ab80b9879e5033a9d4e",
+      "generated": true
+    },
+    {
+      "path": "jpeg/harbor_01.jpg",
+      "bytes": 132538,
+      "blake3": "6cbc59bc793277c4808c3a6fc52076bf1bc207c2e9a07a689088826779250b35",
+      "generated": true
+    },
+    {
+      "path": "jpeg/harbor_02.jpg",
+      "bytes": 94442,
+      "blake3": "2221d22d1cc813413489f4fe0e6c22f590e5fb1a30233435da7754e990544c87",
+      "generated": true
+    },
+    {
+      "path": "jpeg/harbor_03.jpg",
+      "bytes": 115719,
+      "blake3": "9de038bea2880de7119ea591182904cebae1b57ca547890880c38b5cef7b3a7b",
+      "generated": true
+    },
+    {
+      "path": "jpeg/harbor_04.jpg",
+      "bytes": 59164,
+      "blake3": "89f37c4b357846b594654becc23dd31e879da2fcfd06a089a00b13ccc4f7ba26",
+      "generated": true
+    },
+    {
+      "path": "jpeg/hike_01.jpg",
+      "bytes": 120932,
+      "blake3": "5e90f1109d602117280dfd9adb2981c695da88dc1394c90c63dabac5030944f7",
+      "generated": true
+    },
+    {
+      "path": "jpeg/hike_02.jpg",
+      "bytes": 23328,
+      "blake3": "86e5a5d7e58914f4f83ce7ef2dfe03be2e86848d06a5913301330a823c4a328b",
+      "generated": true
+    },
+    {
+      "path": "jpeg/no_date_no_exif.jpg",
+      "bytes": 121375,
+      "blake3": "5538eb1a6a0b2cd9241477acb7d9b61522ee981d3d448437046d18eb0efa6d99",
+      "generated": true
+    },
+    {
+      "path": "jpeg/party_01.jpg",
+      "bytes": 121946,
+      "blake3": "83a5326b4acd40ed60fdfcc681baae9b395655f6f9a4174789070d2f8845260e",
+      "generated": true
+    },
+    {
+      "path": "jpeg/party_02.jpg",
+      "bytes": 25250,
+      "blake3": "83181eaaa1e562e22706418ef97e5f653bd36f24d8546a4068055be7dba91201",
+      "generated": true
+    },
+    {
+      "path": "jpeg/party_late_01.jpg",
+      "bytes": 121584,
+      "blake3": "7f3d4d503a1baa549a58e7443d2732806c123367b0a543f0798d392d92284d9e",
+      "generated": true
+    },
+    {
+      "path": "jpeg/party_late_02.jpg",
+      "bytes": 122159,
+      "blake3": "77576757bb38026ad03fdc0542be317c0420f30ee22cee35c74dabe9fd85151b",
+      "generated": true
+    },
+    {
+      "path": "jpeg/rotated_iphone.jpg",
+      "bytes": 132983,
+      "blake3": "96f6f4c5cfeb455d3aee610ae1aa977fd73c6f72ce5d71da59651c8d8ffa3adb",
+      "generated": true
+    },
+    {
+      "path": "jpeg/trail_night_01.jpg",
+      "bytes": 20029,
+      "blake3": "cf369484ab855276f72e4531843e5fba20184032838e49dc104173ad35e52879",
+      "generated": true
+    },
+    {
+      "path": "jpeg/trail_night_02.jpg",
+      "bytes": 20029,
+      "blake3": "7dd1a48688b68fc124ea258084ad4448e1f5303581478303180741fbcc823e2b",
+      "generated": true
+    },
+    {
+      "path": "jpeg/trail_night_03.jpg",
+      "bytes": 20029,
+      "blake3": "9fec11ee6c0f62b9385502a762a7d1a589f0480b221d88e6ff38bab180df000c",
+      "generated": true
+    },
+    {
+      "path": "jpeg/tz_01.jpg",
+      "bytes": 120711,
+      "blake3": "6b640d9d50d66d884f37b0a3f268857b7d999a268d92a55bb6460490ed0addb6",
+      "generated": true
+    },
+    {
+      "path": "jpeg/tz_02.jpg",
+      "bytes": 119568,
+      "blake3": "a453c980a261d761b264c605d7c7fba79ec1caf7a3fb6bbd8a072e889a6fb4fc",
+      "generated": true
+    },
+    {
+      "path": "jpeg/tz_03.jpg",
+      "bytes": 120182,
+      "blake3": "40752e9bb9e61461d0cb993a88bdd741766dcdb8e1fe38ce92c83a60b7dda52c",
+      "generated": true
+    },
+    {
+      "path": "jpeg/tz_04.jpg",
+      "bytes": 118951,
+      "blake3": "8a404264df52729736d4472430dd0a1833c7a6b3c0c467c6c80ef97474168c77",
+      "generated": true
+    },
+    {
+      "path": "jpeg/uni_01.jpg",
+      "bytes": 119114,
+      "blake3": "29cc8859062b40dbb515406ce9cbef78f497b6ec50075548712aa7147fa70c15",
+      "generated": true
+    },
+    {
+      "path": "jpeg/uni_02.jpg",
+      "bytes": 120639,
+      "blake3": "f019277e2b7e2e6d9d503950c6c38f17cb3ea1d5ded367efac36528a18d9de67",
+      "generated": true
+    },
+    {
+      "path": "jpeg/uni_03.jpg",
+      "bytes": 119027,
+      "blake3": "41b090ed441a2bc334df6017477bf1a10355f0dee15addf19282c8444998d52d",
+      "generated": true
+    },
+    {
+      "path": "jpeg/uni_04.jpg",
+      "bytes": 120894,
+      "blake3": "8e3da467eb0e99418f6c803bb7bf61ed4000f6e154645b064e0fe656806301d1",
+      "generated": true
+    },
+    {
+      "path": "jpeg/uni_05.jpg",
+      "bytes": 120167,
+      "blake3": "ceffe4ba20e95dc76b586c9561d4a79bd8a9e40ef15e5b536fe0c447da562a9c",
+      "generated": true
+    },
+    {
+      "path": "jpeg/uni_06.jpg",
+      "bytes": 118062,
+      "blake3": "02de3de09d162059c743d6073cfa6880b882cf82c8a4c2edc74dc503f630b85e",
+      "generated": true
+    },
+    {
+      "path": "mov/IMG_0002.MOV",
+      "bytes": 28,
+      "blake3": "f20f8aac4c18babb1d84182c1c4067c90611d9cfb04b95efb42b6a754a2b4cf9",
+      "generated": true
+    },
+    {
+      "path": "png/2026-06-02_190500_received.png",
+      "bytes": 13331,
+      "blake3": "020d5f1265dcd2316cef820199880114dcb2386a65b91f2a0acb2619bab421bb",
+      "generated": true
+    },
+    {
+      "path": "png/Screenshot_2026-06-01_10.20.30.png",
+      "bytes": 62238,
+      "blake3": "bdab9cbffa4bc4cb4478bbc67eb250e90ec173053d194d60d76b14180f0b3078",
+      "generated": true
+    }
+  ]
+}

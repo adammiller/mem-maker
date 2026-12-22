@@ -1,0 +1,35 @@
+[package]
+name = "xtask"
+description = "Fixture generation and golden updates for the photo picker."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[lib]
+name = "xtask"
+path = "src/lib.rs"
+
+[[bin]]
+name = "xtask"
+path = "src/main.rs"
+
+[dependencies]
+anyhow.workspace = true
+blake3.workspace = true
+chrono.workspace = true
+image.workspace = true
+image_hasher.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+# The package is `kamadak-exif`; its library name is `exif`. Used only to read our own EXIF output
+# back with an independent implementation.
+kamadak-exif = "0.6"
+tempfile = "3"

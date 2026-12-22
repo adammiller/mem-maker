@@ -1,0 +1,16 @@
+[package]
+name = "picker-decode"
+description = "Preview sources and image decoder backends (JPEG/PNG, HEIC, RAW preview)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+
+[dev-dependencies]

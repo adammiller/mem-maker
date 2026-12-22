@@ -1,0 +1,44 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  test:
+    name: test (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      # v4 cannot check out a SHA-256 repository: it initialises a SHA-1 workspace and then asks
+      # the server for a SHA-256 object id, which comes back as "couldn't find remote ref".
+      # This repository uses SHA-256 object ids, so the version matters.
+      - uses: actions/checkout@v7
+
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.100.0"
+          components: rustfmt, clippy
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Format
+        run: cargo fmt --all -- --check
+
+      - name: Lint
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: Test
+        run: cargo test --workspace
+
+      # Fails if a committed fixture no longer matches what the generator produces, which is how a
+      # dependency bump that changes encoder output gets noticed instead of quietly rewriting goldens.
+      - name: Fixtures are reproducible
+        run: cargo xtask gen-fixtures --check
