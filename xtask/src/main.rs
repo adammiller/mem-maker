@@ -4,7 +4,7 @@ use std::env;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use anyhow::{Result, anyhow, bail};
+use anyhow::{Context, Result, anyhow, bail};
 use xtask::{GenerateOptions, expected_json_bytes, generate_all, manifest_json_bytes};
 
 const USAGE: &str = "\
@@ -15,7 +15,11 @@ tasks:
       Regenerate fixtures/ (images, expected.json, manifest.json).
       --check   compare the committed set against a fresh run and fail on any difference
       --out     write somewhere other than fixtures/
-      --heic    rebuild the committed HEIC assets with sips (macOS only)";
+      --heic    rebuild the committed HEIC assets with sips (macOS only)
+
+  record-synology --host HOST [--user NAME] [--out DIR] [--https] [--limit N]
+      Record real Synology Photos responses into fixtures/synology/.
+      Reads the password from PICKER_NAS_PASSWORD. Every call is a GET; nothing on the NAS changes.";
 
 fn main() {
     if let Err(error) = run() {
@@ -32,6 +36,7 @@ fn run() -> Result<()> {
     };
     match task.as_str() {
         "gen-fixtures" => gen_fixtures(args.collect()),
+        "record-synology" => record_synology(args.collect()),
         "-h" | "--help" => {
             println!("{USAGE}");
             Ok(())
@@ -95,6 +100,81 @@ fn gen_fixtures(args: Vec<String>) -> Result<()> {
             .sum::<usize>(),
         dir.display()
     );
+    Ok(())
+}
+
+fn record_synology(args: Vec<String>) -> Result<()> {
+    let mut host = None;
+    let mut user = None;
+    let mut out = None;
+    let mut limit = 10;
+    let mut https = false;
+    let mut args = args.into_iter();
+
+    while let Some(arg) = args.next() {
+        match arg.as_str() {
+            "--host" => {
+                host = Some(
+                    args.next()
+                        .ok_or_else(|| anyhow!("--host needs host:port"))?,
+                );
+            }
+            "--user" => user = Some(args.next().ok_or_else(|| anyhow!("--user needs a name"))?),
+            "--out" => {
+                out = Some(PathBuf::from(
+                    args.next().ok_or_else(|| anyhow!("--out needs a path"))?,
+                ))
+            }
+            "--limit" => {
+                limit = args
+                    .next()
+                    .ok_or_else(|| anyhow!("--limit needs a number"))?
+                    .parse()
+                    .context("parsing --limit")?;
+            }
+            "--https" => https = true,
+            "-h" | "--help" => {
+                println!("{USAGE}");
+                return Ok(());
+            }
+            other => bail!("unknown argument {other:?}\n\n{USAGE}"),
+        }
+    }
+
+    let host =
+        host.ok_or_else(|| anyhow!("--host is required, for example --host camel.local:5000"))?;
+    let user = user.ok_or_else(|| anyhow!("--user is required"))?;
+    let password = env::var("PICKER_NAS_PASSWORD").map_err(|_| {
+        anyhow!(
+            "set PICKER_NAS_PASSWORD to the NAS password for {user}; it is never written anywhere"
+        )
+    })?;
+    let out = out.unwrap_or_else(|| xtask::fixtures_dir().join("synology"));
+
+    let summary = xtask::synology::record(&xtask::synology::RecordOpts {
+        host,
+        user,
+        password,
+        https,
+        out: out.clone(),
+        limit,
+    })?;
+
+    println!(
+        "recorded {} files into {}",
+        summary.files.len(),
+        out.display()
+    );
+    for note in &summary.notes {
+        println!("  note: {note}");
+    }
+    if !summary.personal_fields.is_empty() {
+        println!("\nThis recording contains personal data:");
+        for field in &summary.personal_fields {
+            println!("  - {field}");
+        }
+        println!("Review it before committing. Session ids and passwords are already scrubbed.");
+    }
     Ok(())
 }
 

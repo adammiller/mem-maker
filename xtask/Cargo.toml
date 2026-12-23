@@ -25,6 +25,7 @@ blake3.workspace = true
 chrono.workspace = true
 image.workspace = true
 image_hasher.workspace = true
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "json", "rustls-tls"] }
 serde.workspace = true
 serde_json.workspace = true
 
