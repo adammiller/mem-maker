@@ -237,30 +237,83 @@ pub fn record(options: &RecordOpts) -> Result<RecordSummary> {
 
     // 6. One thumbnail per size: the bytes are what a fixture needs, the headers say whether a
     // missing id is a 404 or a JSON error, which is what the fall-through keys on.
+    // The thumbnail endpoint rejected both `type=sm` and a bare `size`, so try the plausible
+    // shapes once and record all of them. A single run then settles the parameter names instead
+    // of one round trip per guess.
     if let Some((id, cache_key, unit_id)) = first_item {
-        for size in ["sm", "m", "xl"] {
+        let mut attempts = Vec::new();
+        let mut winner: Option<(String, String)> = None;
+        let shapes = [
+            ("thumbnail", "sm"),
+            ("unit", "sm"),
+            ("preview", "sm"),
+            ("sm", "sm"),
+            ("sm", "240"),
+        ];
+        for (kind, size) in shapes {
             let params = json!({
                 "api": "SYNO.Foto.Thumbnail", "version": 2, "method": "get",
-                "id": id, "type": size, "size": size,
+                "id": id, "type": kind, "size": size,
                 "cache_key": cache_key, "unit_id": unit_id
             });
             match get_bytes(&client, &format!("{base}entry.cgi"), &params, Some(sid)) {
                 Ok((status, content_type, bytes)) => {
-                    let name = format!("thumbnail-{size}");
-                    std::fs::write(options.out.join(format!("{name}.bin")), &bytes)?;
-                    summary.files.push(options.out.join(format!("{name}.bin")));
-                    let described = json!({
-                        "status": status,
-                        "content_type": content_type,
-                        "bytes": bytes.len()
-                    });
-                    write_json(&options.out, &name, params, &described, &mut summary)?;
-                    summary.personal_fields.push(format!("{name} image bytes"));
+                    let is_image = content_type.starts_with("image/");
+                    attempts.push(json!({
+                        "type": kind, "size": size, "status": status,
+                        "content_type": content_type, "bytes": bytes.len(),
+                        "body": if is_image { None } else { Some(String::from_utf8_lossy(&bytes).chars().take(200).collect::<String>()) }
+                    }));
+                    if is_image {
+                        winner = Some((kind.to_string(), size.to_string()));
+                        break;
+                    }
                 }
-                Err(error) => summary
-                    .notes
-                    .push(format!("thumbnail {size} failed: {error:#}")),
+                Err(error) => attempts.push(json!({
+                    "type": kind, "size": size, "error": format!("{error:#}")
+                })),
             }
+        }
+
+        let probe = json!({ "attempts": attempts, "accepted": winner.clone() });
+        write_json(
+            &options.out,
+            "thumbnail-probe",
+            json!({ "note": "each attempt, in order, until one returned an image" }),
+            &probe,
+            &mut summary,
+        )?;
+
+        if let Some((kind, size)) = winner {
+            summary
+                .notes
+                .push(format!("thumbnail accepted type={kind} size={size}"));
+            for wanted in ["sm", "m", "xl"] {
+                let params = json!({
+                    "api": "SYNO.Foto.Thumbnail", "version": 2, "method": "get",
+                    "id": id, "type": kind, "size": wanted,
+                    "cache_key": cache_key, "unit_id": unit_id
+                });
+                match get_bytes(&client, &format!("{base}entry.cgi"), &params, Some(sid)) {
+                    Ok((status, content_type, bytes)) => {
+                        let name = format!("thumbnail-{wanted}");
+                        std::fs::write(options.out.join(format!("{name}.bin")), &bytes)?;
+                        summary.files.push(options.out.join(format!("{name}.bin")));
+                        let described = json!({
+                            "status": status, "content_type": content_type, "bytes": bytes.len()
+                        });
+                        write_json(&options.out, &name, params, &described, &mut summary)?;
+                        summary.personal_fields.push(format!("{name} image bytes"));
+                    }
+                    Err(error) => summary
+                        .notes
+                        .push(format!("thumbnail {wanted} failed: {error:#}")),
+                }
+            }
+        } else {
+            summary.notes.push(
+                "no thumbnail shape was accepted; the attempts are in thumbnail-probe.json".into(),
+            );
         }
     }
 

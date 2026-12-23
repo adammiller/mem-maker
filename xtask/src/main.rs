@@ -17,6 +17,10 @@ tasks:
       --out     write somewhere other than fixtures/
       --heic    rebuild the committed HEIC assets with sips (macOS only)
 
+  sanitize-synology [--dir DIR]
+      Replace the identifying values in fixtures/synology/ with placeholders, in place.
+      Run this before committing a recording.
+
   record-synology --host HOST [--user NAME] [--out DIR] [--https] [--limit N]
       Record real Synology Photos responses into fixtures/synology/.
       Reads the password from PICKER_NAS_PASSWORD. Every call is a GET; nothing on the NAS changes.";
@@ -37,6 +41,7 @@ fn run() -> Result<()> {
     match task.as_str() {
         "gen-fixtures" => gen_fixtures(args.collect()),
         "record-synology" => record_synology(args.collect()),
+        "sanitize-synology" => sanitize_synology(args.collect()),
         "-h" | "--help" => {
             println!("{USAGE}");
             Ok(())
@@ -100,6 +105,32 @@ fn gen_fixtures(args: Vec<String>) -> Result<()> {
             .sum::<usize>(),
         dir.display()
     );
+    Ok(())
+}
+
+fn sanitize_synology(args: Vec<String>) -> Result<()> {
+    let mut dir = None;
+    let mut args = args.into_iter();
+    while let Some(arg) = args.next() {
+        match arg.as_str() {
+            "--dir" => {
+                dir = Some(PathBuf::from(
+                    args.next().ok_or_else(|| anyhow!("--dir needs a path"))?,
+                ))
+            }
+            "-h" | "--help" => {
+                println!("{USAGE}");
+                return Ok(());
+            }
+            other => bail!("unknown argument {other:?}\n\n{USAGE}"),
+        }
+    }
+    let dir = dir.unwrap_or_else(|| xtask::fixtures_dir().join("synology"));
+    let summary = xtask::sanitize::sanitize_dir(&dir)?;
+    for (label, count) in xtask::sanitize::describe(&summary) {
+        println!("{label}: {count}");
+    }
+    println!("sanitised {}", dir.display());
     Ok(())
 }
 
