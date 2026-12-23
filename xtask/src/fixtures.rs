@@ -66,6 +66,8 @@ impl Role {
 pub enum ExifKind {
     None,
     Original,
+    /// Like `Original`, plus an IFD1 thumbnail: the preview a camera writes beside the original.
+    OriginalWithThumbnail,
     CreateOnly,
 }
 
@@ -349,6 +351,15 @@ pub const FIXTURES: &[Fixture] = &[
         time_source: "filename", group: "received", event: "received", burst: "rc_b1",
         quality: &[], verdict: "keep", committed: false,
         notes: "PNG with no camera, ordinary size: flagged, not dropped" },
+
+    // --- An ordinary photo that carries an embedded preview. -----------------------------------
+    Fixture { path: "jpeg/embedded_thumb.jpg", kind: Kind::Jpeg, role: Role::Photo, style: Style::Harbor,
+        seed: 141, size: P, ops: &[], jpeg_quality: 90, camera: CAMERA,
+        exif_kind: ExifKind::OriginalWithThumbnail, orientation: 1,
+        time: Some(("2026-07-10T09:00:00", Some(120))), time_source: "exif_original",
+        group: "embedded_thumb", event: "embedded_thumb", burst: "et_b1", quality: &["sharp"],
+        verdict: "keep", committed: false,
+        notes: "carries a 480x360 IFD1 thumbnail, so a grid preview need not decode the original" },
 
     // --- Committed assets: written by Apple's encoder, checksummed like everything else. -------
     Fixture { path: "heic/2026-07-04_183000.heic", kind: Kind::Heic, role: Role::Photo,
@@ -662,13 +673,16 @@ fn exif_fields(fixture: &Fixture) -> ExifFields {
     if let Some((local, offset)) = fixture.time {
         let stamp = exif::exif_datetime(local);
         match fixture.exif_kind {
-            ExifKind::Original => {
+            ExifKind::Original | ExifKind::OriginalWithThumbnail => {
                 fields.datetime = Some(stamp.clone());
                 fields.datetime_original = Some(stamp);
                 if let Some(minutes) = offset {
                     let zone = exif::exif_offset(minutes);
                     fields.offset_time = Some(zone.clone());
                     fields.offset_time_original = Some(zone);
+                }
+                if fixture.exif_kind == ExifKind::OriginalWithThumbnail {
+                    fields.thumbnail = Some(thumbnail(fixture));
                 }
             }
             ExifKind::CreateOnly => {
@@ -681,6 +695,12 @@ fn exif_fields(fixture: &Fixture) -> ExifFields {
         }
     }
     fields
+}
+
+/// The embedded preview. A different seed, so a test can tell which image a preview came from.
+fn thumbnail(fixture: &Fixture) -> Vec<u8> {
+    let image = scene::render(fixture.style, fixture.seed ^ 0xA5A5, 480, 360);
+    encode(&image, Kind::Jpeg, 70).unwrap_or_default()
 }
 
 /// A 64-bit dHash, recorded so M5 can check its own hashing against the truth without re-deriving it.

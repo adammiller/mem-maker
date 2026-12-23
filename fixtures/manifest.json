@@ -86,6 +86,12 @@
       "generated": true
     },
     {
+      "path": "jpeg/embedded_thumb.jpg",
+      "bytes": 161671,
+      "blake3": "7474cee3295992333919e28197b1a1213334734d45b92c26e3d8e94cd6df55f9",
+      "generated": true
+    },
+    {
       "path": "jpeg/harbor_01.jpg",
       "bytes": 132538,
       "blake3": "6cbc59bc793277c4808c3a6fc52076bf1bc207c2e9a07a689088826779250b35",

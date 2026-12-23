@@ -16,6 +16,7 @@ anyhow.workspace = true
 chrono.workspace = true
 clap = { version = "4", features = ["derive"] }
 picker-core = { path = "../picker-core" }
+picker-decode = { path = "../picker-decode" }
 serde_json.workspace = true
 
 [dev-dependencies]

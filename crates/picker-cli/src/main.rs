@@ -1,11 +1,15 @@
 //! `picker`, the command line front end.
 
 use std::path::{Path, PathBuf};
+use std::sync::Mutex;
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Instant;
 
-use anyhow::{Result, bail};
+use anyhow::{Context, Result, bail};
 use clap::{Parser, Subcommand};
 use picker_core::{Index, LocalFs, SyncOpts, SyncOutcome, default_index_path, sync};
+use picker_decode::decode::DecoderChain;
+use picker_decode::{PreviewCache, PreviewSize, Priority, WarmingQueue};
 
 #[derive(Parser)]
 #[command(
@@ -24,6 +28,39 @@ enum Command {
     Index {
         #[command(subcommand)]
         command: IndexCommand,
+    },
+    /// Fill the preview cache.
+    Previews {
+        #[command(subcommand)]
+        command: PreviewsCommand,
+    },
+}
+
+#[derive(Subcommand)]
+enum PreviewsCommand {
+    /// Produce the cached previews a review screen would need.
+    Warm {
+        #[arg(long)]
+        root: PathBuf,
+        #[arg(long)]
+        index: Option<PathBuf>,
+        /// Where previews are cached. Defaults to a `cache` directory beside the index.
+        #[arg(long)]
+        cache: Option<PathBuf>,
+        /// Only photos captured on or after this date, YYYY-MM-DD.
+        #[arg(long)]
+        from: Option<String>,
+        /// Only photos captured before this date, YYYY-MM-DD.
+        #[arg(long)]
+        to: Option<String>,
+        /// Which rendition to produce: grid or working, or both, repeated.
+        #[arg(long = "size", default_value = "grid")]
+        sizes: Vec<String>,
+        /// Stop after this many photos.
+        #[arg(long)]
+        limit: Option<usize>,
+        #[arg(long, default_value_t = 8)]
+        workers: usize,
     },
 }
 
@@ -73,6 +110,27 @@ fn run() -> Result<()> {
                 workers,
             } => sync_command(&root, index, &exclude, workers),
             IndexCommand::Status { root, index, json } => status_command(&root, index, json),
+        },
+        Command::Previews { command } => match command {
+            PreviewsCommand::Warm {
+                root,
+                index,
+                cache,
+                from,
+                to,
+                sizes,
+                limit,
+                workers,
+            } => warm_command(&WarmArgs {
+                root: &root,
+                index,
+                cache,
+                from,
+                to,
+                sizes: &sizes,
+                limit,
+                workers,
+            }),
         },
     }
 }
@@ -204,6 +262,160 @@ fn format_counts(counts: &std::collections::BTreeMap<String, usize>) -> String {
         .map(|(key, value)| format!("{key} {value}"))
         .collect::<Vec<_>>()
         .join(", ")
+}
+
+/// The arguments to `previews warm`, grouped so the signature stays readable.
+struct WarmArgs<'a> {
+    root: &'a Path,
+    index: Option<PathBuf>,
+    cache: Option<PathBuf>,
+    from: Option<String>,
+    to: Option<String>,
+    sizes: &'a [String],
+    limit: Option<usize>,
+    workers: usize,
+}
+
+fn warm_command(args: &WarmArgs<'_>) -> Result<()> {
+    let WarmArgs {
+        root,
+        index: override_index,
+        cache: override_cache,
+        from,
+        to,
+        sizes,
+        limit,
+        workers,
+    } = args;
+    let root = *root;
+    let limit = *limit;
+    let workers = *workers;
+    if !root.is_dir() {
+        bail!(
+            "{} is not a directory; is the photo share mounted?",
+            root.display()
+        );
+    }
+    let index_path = index_path(root, override_index.clone());
+    if !index_path.exists() {
+        bail!(
+            "no index at {}; run `picker index sync --root {}` first",
+            index_path.display(),
+            root.display()
+        );
+    }
+    let cache_root = override_cache.clone().unwrap_or_else(|| {
+        index_path
+            .parent()
+            .map_or_else(|| PathBuf::from("cache"), |parent| parent.join("cache"))
+    });
+
+    let mut wanted = Vec::new();
+    for size in *sizes {
+        let size = PreviewSize::parse(size)
+            .with_context(|| format!("unknown preview size {size:?} (grid or working)"))?;
+        if !wanted.contains(&size) {
+            wanted.push(size);
+        }
+    }
+
+    let start = boundary(from.as_deref())?.map(|naive| naive.and_utc().timestamp());
+    let end = boundary(to.as_deref())?.map(|naive| naive.and_utc().timestamp());
+
+    let photos = Index::open(&index_path)?.photos_between(start, end, limit)?;
+    if photos.is_empty() {
+        println!("no photos in that range; run `picker index sync` first");
+        return Ok(());
+    }
+
+    let queue = Mutex::new(WarmingQueue::new());
+    {
+        let mut queue = queue.lock().expect("queue");
+        for photo in &photos {
+            for size in &wanted {
+                queue.push(photo.id, *size, Priority::Warm);
+            }
+        }
+    }
+
+    let cache = PreviewCache::new(&cache_root);
+    let done = AtomicUsize::new(0);
+    let failures: Mutex<Vec<String>> = Mutex::new(Vec::new());
+    let now = chrono::Utc::now().timestamp();
+    let started = Instant::now();
+
+    std::thread::scope(|scope| {
+        for _ in 0..workers.clamp(1, photos.len().max(1)) {
+            let queue = &queue;
+            let done = &done;
+            let failures = &failures;
+            let cache = &cache;
+            let index_path = &index_path;
+            scope.spawn(move || {
+                // Each worker opens its own connection: SQLite serialises writes, and WAL lets the
+                // reads proceed meanwhile.
+                let mut index = match Index::open(index_path) {
+                    Ok(index) => index,
+                    Err(error) => {
+                        failures
+                            .lock()
+                            .expect("failures")
+                            .push(format!("{error:#}"));
+                        return;
+                    }
+                };
+                let source = LocalFs::new(root);
+                let chain = DecoderChain::standard();
+                loop {
+                    let job = queue.lock().expect("queue").pop();
+                    let Some(job) = job else {
+                        break;
+                    };
+                    let photo = match index.photo_by_id(job.photo_id) {
+                        Ok(Some(photo)) => photo,
+                        _ => continue,
+                    };
+                    match cache.ensure(&source, &mut index, &photo, job.size, &chain, now) {
+                        Ok(_) => {
+                            done.fetch_add(1, Ordering::Relaxed);
+                        }
+                        Err(error) => failures.lock().expect("failures").push(format!(
+                            "{} ({}): {error:#}",
+                            photo.path,
+                            job.size.as_str()
+                        )),
+                    }
+                }
+            });
+        }
+    });
+
+    let produced = done.load(Ordering::Relaxed);
+    let failed = failures.into_inner().expect("failures");
+    println!(
+        "{produced} preview{} for {} photo{} in {:.1}s",
+        plural(produced),
+        photos.len(),
+        plural(photos.len()),
+        started.elapsed().as_secs_f64()
+    );
+    for failure in failed.iter().take(10) {
+        println!("  {failure}");
+    }
+    if failed.len() > 10 {
+        println!("  ... and {} more", failed.len() - 10);
+    }
+    println!("cache {}", cache_root.display());
+    Ok(())
+}
+
+fn boundary(value: Option<&str>) -> Result<Option<chrono::NaiveDateTime>> {
+    let Some(value) = value else {
+        return Ok(None);
+    };
+    let date = chrono::NaiveDate::parse_from_str(value, "%Y-%m-%d")
+        .with_context(|| format!("{value:?} is not a date; use YYYY-MM-DD"))?;
+    Ok(Some(date.and_hms_opt(0, 0, 0).context("midnight")?))
 }
 
 const fn plural(count: usize) -> &'static str {

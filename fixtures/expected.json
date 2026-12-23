@@ -288,6 +288,28 @@
       "notes": "no DateTimeOriginal: falls back to DateTime"
     },
     {
+      "file": "jpeg/embedded_thumb.jpg",
+      "kind": "jpeg",
+      "role": "photo",
+      "scene": "harbor",
+      "group": "embedded_thumb",
+      "quality": [
+        "sharp"
+      ],
+      "expected_verdict": "keep",
+      "width": 640,
+      "height": 480,
+      "orientation": 1,
+      "captured_at": "2026-07-10T09:00:00+02:00",
+      "captured_at_utc": "2026-07-10T07:00:00Z",
+      "utc_offset_min": 120,
+      "time_source": "exif_original",
+      "event": "embedded_thumb",
+      "burst": "et_b1",
+      "dhash64": "25856c6494696060",
+      "notes": "carries a 480x360 IFD1 thumbnail, so a grid preview need not decode the original"
+    },
+    {
       "file": "jpeg/harbor_01.jpg",
       "kind": "jpeg",
       "role": "photo",

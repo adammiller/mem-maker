@@ -14,7 +14,21 @@ use rusqlite::{Connection, OptionalExtension, Row, params};
 use crate::model::{MediaKind, Photo, TimeSource};
 
 /// Applied in order; each entry moves the database one version forward.
-const MIGRATIONS: &[&str] = &[include_str!("../migrations/0001_init.sql")];
+const MIGRATIONS: &[&str] = &[
+    include_str!("../migrations/0001_init.sql"),
+    include_str!("../migrations/0002_previews.sql"),
+];
+
+/// One cached rendition.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PreviewRow {
+    pub photo_id: i64,
+    pub size: String,
+    pub path: String,
+    pub bytes: u64,
+    pub source: String,
+    pub last_used: i64,
+}
 
 /// A directory the sync has visited.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -93,6 +107,18 @@ impl Index {
                 row_to_photo,
             )
             .optional()?)
+    }
+
+    /// One row by id.
+    pub fn photo_by_id(&self, id: i64) -> Result<Option<Photo>> {
+        self.conn
+            .query_row(
+                &format!("SELECT {COLUMNS} FROM photo WHERE id = ?1"),
+                params![id],
+                row_to_photo,
+            )
+            .optional()
+            .context("reading a photo by id")
     }
 
     /// Rows sharing a fingerprint, used to recognise a moved or renamed file.
@@ -260,6 +286,125 @@ impl Index {
         Ok(())
     }
 
+    /// Photos with a known instant inside `[start, end)`, oldest first.
+    pub fn photos_between(
+        &self,
+        start: Option<i64>,
+        end: Option<i64>,
+        limit: Option<usize>,
+    ) -> Result<Vec<Photo>> {
+        let mut statement = self.conn.prepare(&format!(
+            "SELECT {COLUMNS} FROM photo
+             WHERE missing_since IS NULL
+               AND captured_at_utc IS NOT NULL
+               AND (?1 IS NULL OR captured_at_utc >= ?1)
+               AND (?2 IS NULL OR captured_at_utc < ?2)
+             ORDER BY captured_at_utc, id
+             LIMIT ?3"
+        ))?;
+        // `LIMIT NULL` raises a datatype error in SQLite, so "no limit" is -1.
+        let limit = limit.map_or(-1, |value| i64::try_from(value).unwrap_or(-1));
+        let rows = statement
+            .query_map(params![start, end, limit], row_to_photo)
+            .context("listing photos in a date range")?;
+        Ok(rows.collect::<rusqlite::Result<Vec<_>>>()?)
+    }
+
+    /// A cached preview, if the catalog has one.
+    pub fn preview(&self, photo_id: i64, size: &str) -> Result<Option<PreviewRow>> {
+        Ok(self
+            .conn
+            .query_row(
+                "SELECT photo_id, size, path, bytes, source, last_used
+                 FROM preview WHERE photo_id = ?1 AND size = ?2",
+                params![photo_id, size],
+                row_to_preview,
+            )
+            .optional()?)
+    }
+
+    pub fn put_preview(
+        &mut self,
+        photo_id: i64,
+        size: &str,
+        path: &str,
+        bytes: u64,
+        source: &str,
+        last_used: i64,
+    ) -> Result<()> {
+        self.conn.execute(
+            "INSERT INTO preview (photo_id, size, path, bytes, source, last_used)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6)
+             ON CONFLICT(photo_id, size) DO UPDATE SET
+                path = ?3, bytes = ?4, source = ?5, last_used = ?6",
+            params![
+                photo_id,
+                size,
+                path,
+                i64::try_from(bytes).unwrap_or(i64::MAX),
+                source,
+                last_used
+            ],
+        )?;
+        Ok(())
+    }
+
+    pub fn touch_preview(&mut self, photo_id: i64, size: &str, when: i64) -> Result<()> {
+        self.conn.execute(
+            "UPDATE preview SET last_used = ?3 WHERE photo_id = ?1 AND size = ?2",
+            params![photo_id, size, when],
+        )?;
+        Ok(())
+    }
+
+    pub fn delete_preview(&mut self, photo_id: i64, size: &str) -> Result<()> {
+        self.conn.execute(
+            "DELETE FROM preview WHERE photo_id = ?1 AND size = ?2",
+            params![photo_id, size],
+        )?;
+        Ok(())
+    }
+
+    /// Total size of the cache, in bytes.
+    pub fn preview_bytes(&self) -> Result<u64> {
+        let total: i64 =
+            self.conn
+                .query_row("SELECT COALESCE(SUM(bytes), 0) FROM preview", [], |row| {
+                    row.get(0)
+                })?;
+        Ok(u64::try_from(total).unwrap_or(0))
+    }
+
+    /// Every cached rendition, least recently used first: the order eviction consumes.
+    pub fn previews_by_last_used(&self) -> Result<Vec<PreviewRow>> {
+        let mut statement = self.conn.prepare(
+            "SELECT photo_id, size, path, bytes, source, last_used
+             FROM preview ORDER BY last_used, photo_id",
+        )?;
+        let rows = statement.query_map([], row_to_preview)?;
+        Ok(rows.collect::<rusqlite::Result<Vec<_>>>()?)
+    }
+
+    pub fn set_thumbhash(&mut self, photo_id: i64, hash: &[u8]) -> Result<()> {
+        self.conn.execute(
+            "UPDATE photo SET thumbhash = ?2 WHERE id = ?1",
+            params![photo_id, hash],
+        )?;
+        Ok(())
+    }
+
+    pub fn thumbhash(&self, photo_id: i64) -> Result<Option<Vec<u8>>> {
+        Ok(self
+            .conn
+            .query_row(
+                "SELECT thumbhash FROM photo WHERE id = ?1",
+                params![photo_id],
+                |row| row.get::<_, Option<Vec<u8>>>(0),
+            )
+            .optional()?
+            .flatten())
+    }
+
     pub fn stats(&self) -> Result<IndexStats> {
         let mut stats = IndexStats {
             photos: count(
@@ -379,6 +524,18 @@ fn row_to_photo(row: &Row<'_>) -> rusqlite::Result<Photo> {
         is_screenshot: row.get(20)?,
         indexed_at: row.get(21)?,
         missing_since: row.get(22)?,
+    })
+}
+
+fn row_to_preview(row: &Row<'_>) -> rusqlite::Result<PreviewRow> {
+    let bytes: i64 = row.get(3)?;
+    Ok(PreviewRow {
+        photo_id: row.get(0)?,
+        size: row.get(1)?,
+        path: row.get(2)?,
+        bytes: u64::try_from(bytes).unwrap_or(0),
+        source: row.get(4)?,
+        last_used: row.get(5)?,
     })
 }
 

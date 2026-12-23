@@ -12,9 +12,9 @@ pub mod source;
 pub mod sync;
 
 /// The index schema version this build writes.
-pub const SCHEMA_VERSION: u32 = 1;
+pub const SCHEMA_VERSION: u32 = 2;
 
-pub use index::{Folder, Index, IndexStats};
+pub use index::{Folder, Index, IndexStats, PreviewRow};
 pub use model::{MediaKind, Photo, TimeSource};
 pub use source::{
     DirEntry, EntryKind, EntryMeta, FileRef, LocalFs, Source, SourceReader, default_index_path,
