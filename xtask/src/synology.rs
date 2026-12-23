@@ -168,6 +168,41 @@ pub fn record(options: &RecordOpts) -> Result<RecordSummary> {
             .push(format!("shared listing failed: {error:#}")),
     }
 
+    // 3b. The same listing asking for EXIF. The plain listing returns no dimensions, orientation,
+    // camera or GPS, so this is the one call that decides whether the API can be a complete
+    // metadata source or whether the file index stays the only one.
+    let with_exif = json!({
+        "api": "SYNO.Foto.Browse.Item", "version": 2, "method": "list",
+        "offset": 0, "limit": options.limit, "additional": "[\"thumbnail\",\"exif\"]"
+    });
+    match get(&client, &format!("{base}entry.cgi"), &with_exif, Some(sid)) {
+        Ok(response) => {
+            if let Some(item) = response
+                .get("data")
+                .and_then(|d| d.get("list"))
+                .and_then(|l| l.get(0))
+            {
+                let keys: Vec<&String> = item
+                    .as_object()
+                    .map(|object| object.keys().collect())
+                    .unwrap_or_default();
+                summary
+                    .notes
+                    .push(format!("item keys when asking for exif: {keys:?}"));
+            }
+            write_json(
+                &options.out,
+                "browse-item-exif",
+                with_exif,
+                &response,
+                &mut summary,
+            )?;
+        }
+        Err(error) => summary
+            .notes
+            .push(format!("exif listing failed: {error:#}")),
+    }
+
     // 4. The timeline, which is what the app uses for a date range.
     let timeline = json!({
         "api": "SYNO.Foto.Browse.Timeline", "version": 3, "method": "list",
