@@ -1,0 +1,18 @@
+{
+  "request": {
+    "account": "adammiller",
+    "api": "SYNO.API.Auth",
+    "format": "sid",
+    "method": "login",
+    "session": "Photo",
+    "version": 6
+  },
+  "response": {
+    "data": {
+      "did": "<did>",
+      "is_portal_port": false,
+      "sid": "<sid>"
+    },
+    "success": true
+  }
+}

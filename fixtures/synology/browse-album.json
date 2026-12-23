@@ -1,0 +1,179 @@
+{
+  "request": {
+    "api": "SYNO.Foto.Browse.Album",
+    "limit": 50,
+    "method": "list",
+    "offset": 0,
+    "version": 2
+  },
+  "response": {
+    "data": {
+      "list": [
+        {
+          "cant_migrate_condition": {},
+          "condition": {},
+          "create_time": 1765483906,
+          "end_time": 1765290136,
+          "freeze_album": false,
+          "id": 8,
+          "item_count": 334,
+          "name": "Album 8",
+          "owner_user_id": 1,
+          "passphrase": "<passphrase>",
+          "shared": "<shared>",
+          "sort_by": "default",
+          "sort_direction": "default",
+          "start_time": 1735667942,
+          "temporary_shared": false,
+          "type": "normal",
+          "version": 608560
+        },
+        {
+          "condition": {
+            "item_type": [
+              4,
+              3,
+              0,
+              2
+            ],
+            "time": [
+              {
+                "end_time": 1766966400,
+                "start_time": 1735430401
+              }
+            ],
+            "user_id": 1
+          },
+          "create_time": 1765483835,
+          "end_time": 1765449963,
+          "id": 7,
+          "item_count": 4166,
+          "name": "Album 7",
+          "owner_user_id": 1,
+          "passphrase": "<passphrase>",
+          "shared": "<shared>",
+          "sort_by": "default",
+          "sort_direction": "default",
+          "start_time": 1735465083,
+          "type": "condition",
+          "version": 606818
+        },
+        {
+          "cant_migrate_condition": {},
+          "condition": {},
+          "create_time": 1737549760,
+          "end_time": 1735667942,
+          "freeze_album": false,
+          "id": 6,
+          "item_count": 268,
+          "name": "Album 6",
+          "owner_user_id": 1,
+          "passphrase": "<passphrase>",
+          "shared": "<shared>",
+          "sort_by": "default",
+          "sort_direction": "default",
+          "start_time": 1703275435,
+          "temporary_shared": false,
+          "type": "normal",
+          "version": 576176
+        },
+        {
+          "cant_migrate_condition": {},
+          "condition": {},
+          "create_time": 1677072090,
+          "end_time": 1685433656,
+          "freeze_album": false,
+          "id": 5,
+          "item_count": 190,
+          "name": "Album 5",
+          "owner_user_id": 1,
+          "passphrase": "<passphrase>",
+          "shared": "<shared>",
+          "sort_by": "default",
+          "sort_direction": "default",
+          "start_time": 1089750125,
+          "temporary_shared": false,
+          "type": "normal",
+          "version": 522890
+        },
+        {
+          "cant_migrate_condition": {},
+          "condition": {},
+          "create_time": 1674217339,
+          "end_time": 1653845292,
+          "freeze_album": false,
+          "id": 4,
+          "item_count": 48,
+          "name": "Album 4",
+          "owner_user_id": 1,
+          "passphrase": "<passphrase>",
+          "shared": "<shared>",
+          "sort_by": "default",
+          "sort_direction": "default",
+          "start_time": 1560962887,
+          "temporary_shared": false,
+          "type": "normal",
+          "version": 512684
+        },
+        {
+          "cant_migrate_condition": {},
+          "condition": {},
+          "create_time": 1669998165,
+          "end_time": 1669797524,
+          "freeze_album": false,
+          "id": 3,
+          "item_count": 268,
+          "name": "Album 3",
+          "owner_user_id": 1,
+          "passphrase": "<passphrase>",
+          "shared": "<shared>",
+          "sort_by": "default",
+          "sort_direction": "default",
+          "start_time": 1640342767,
+          "temporary_shared": false,
+          "type": "normal",
+          "version": 504538
+        },
+        {
+          "cant_migrate_condition": {},
+          "condition": {},
+          "create_time": 1669983094,
+          "end_time": 1669744234,
+          "freeze_album": false,
+          "id": 2,
+          "item_count": 155,
+          "name": "Album 2",
+          "owner_user_id": 1,
+          "passphrase": "<passphrase>",
+          "shared": "<shared>",
+          "sort_by": "default",
+          "sort_direction": "default",
+          "start_time": 1261824035,
+          "temporary_shared": false,
+          "type": "normal",
+          "version": 503286
+        },
+        {
+          "cant_migrate_condition": {},
+          "condition": {},
+          "create_time": 1666981672,
+          "end_time": 1391432619,
+          "freeze_album": false,
+          "id": 1,
+          "item_count": 517,
+          "name": "Album 1",
+          "owner_user_id": 1,
+          "passphrase": "<passphrase>",
+          "shared": "<shared>",
+          "sort_by": "default",
+          "sort_direction": "default",
+          "start_time": 1354034567,
+          "temporary_shared": false,
+          "type": "normal",
+          "version": 495388
+        }
+      ]
+    },
+    "success": true
+  }
+}

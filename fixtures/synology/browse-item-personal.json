@@ -1,0 +1,218 @@
+{
+  "request": {
+    "additional": "[\"thumbnail\"]",
+    "api": "SYNO.Foto.Browse.Item",
+    "limit": 10,
+    "method": "list",
+    "offset": 0,
+    "version": 2
+  },
+  "response": {
+    "data": {
+      "list": [
+        {
+          "additional": {
+            "thumbnail": {
+              "cache_key": "107793_1797980205",
+              "m": "ready",
+              "preview": "broken",
+              "sm": "ready",
+              "unit_id": 107793,
+              "xl": "ready"
+            }
+          },
+          "filename": "IMG_107793.HEIC",
+          "filesize": 2433057,
+          "folder_id": 2286,
+          "id": 107793,
+          "indexed_time": 1766167002795,
+          "owner_user_id": 1,
+          "time": 1766163949,
+          "type": "photo"
+        },
+        {
+          "additional": {
+            "thumbnail": {
+              "cache_key": "107794_1797980207",
+              "m": "ready",
+              "preview": "broken",
+              "sm": "ready",
+              "unit_id": 107794,
+              "xl": "ready"
+            }
+          },
+          "filename": "IMG_107794.HEIC",
+          "filesize": 2250868,
+          "folder_id": 2286,
+          "id": 107794,
+          "indexed_time": 1766167003402,
+          "owner_user_id": 1,
+          "time": 1766163946,
+          "type": "photo"
+        },
+        {
+          "additional": {
+            "thumbnail": {
+              "cache_key": "107791_1797969898",
+              "m": "ready",
+              "preview": "broken",
+              "sm": "ready",
+              "unit_id": 107791,
+              "xl": "ready"
+            }
+          },
+          "filename": "IMG_107791.HEIC",
+          "filesize": 1388436,
+          "folder_id": 2286,
+          "id": 107791,
+          "indexed_time": 1766156696022,
+          "owner_user_id": 1,
+          "time": 1766152809,
+          "type": "photo"
+        },
+        {
+          "additional": {
+            "thumbnail": {
+              "cache_key": "107792_1797969899",
+              "m": "ready",
+              "preview": "broken",
+              "sm": "ready",
+              "unit_id": 107792,
+              "xl": "ready"
+            }
+          },
+          "filename": "IMG_107792.MOV",
+          "filesize": 4267656,
+          "folder_id": 2286,
+          "id": 107792,
+          "indexed_time": 1766156698235,
+          "live_type": "video",
+          "owner_user_id": 1,
+          "time": 1766152808,
+          "type": "live"
+        },
+        {
+          "additional": {
+            "thumbnail": {
+              "cache_key": "107787_1797965864",
+              "m": "ready",
+              "preview": "broken",
+              "sm": "ready",
+              "unit_id": 107787,
+              "xl": "ready"
+            }
+          },
+          "filename": "IMG_107787.HEIC",
+          "filesize": 2958094,
+          "folder_id": 2286,
+          "id": 107787,
+          "indexed_time": 1766152661610,
+          "owner_user_id": 1,
+          "time": 1766145915,
+          "type": "photo"
+        },
+        {
+          "additional": {
+            "thumbnail": {
+              "cache_key": "107788_1797965866",
+              "m": "ready",
+              "preview": "broken",
+              "sm": "ready",
+              "unit_id": 107788,
+              "xl": "ready"
+            }
+          },
+          "filename": "IMG_107788.HEIC",
+          "filesize": 3164788,
+          "folder_id": 2286,
+          "id": 107788,
+          "indexed_time": 1766152663275,
+          "owner_user_id": 1,
+          "time": 1766145845,
+          "type": "photo"
+        },
+        {
+          "additional": {
+            "thumbnail": {
+              "cache_key": "107786_1797965864",
+              "m": "ready",
+              "preview": "broken",
+              "sm": "ready",
+              "unit_id": 107786,
+              "xl": "ready"
+            }
+          },
+          "filename": "IMG_107786.PNG",
+          "filesize": 2355078,
+          "folder_id": 2286,
+          "id": 107786,
+          "indexed_time": 1766152661073,
+          "owner_user_id": 1,
+          "time": 1766138834,
+          "type": "photo"
+        },
+        {
+          "additional": {
+            "thumbnail": {
+              "cache_key": "107789_1797965866",
+              "m": "ready",
+              "preview": "broken",
+              "sm": "ready",
+              "unit_id": 107789,
+              "xl": "ready"
+            }
+          },
+          "filename": "IMG_107789.PNG",
+          "filesize": 1695342,
+          "folder_id": 2286,
+          "id": 107789,
+          "indexed_time": 1766152663302,
+          "owner_user_id": 1,
+          "time": 1766138828,
+          "type": "photo"
+        },
+        {
+          "additional": {
+            "thumbnail": {
+              "cache_key": "107790_1797965869",
+              "m": "ready",
+              "preview": "broken",
+              "sm": "ready",
+              "unit_id": 107790,
+              "xl": "ready"
+            }
+          },
+          "filename": "IMG_107790.PNG",
+          "filesize": 1970782,
+          "folder_id": 2286,
+          "id": 107790,
+          "indexed_time": 1766152664644,
+          "owner_user_id": 1,
+          "time": 1766138822,
+          "type": "photo"
+        },
+        {
+          "additional": {
+            "thumbnail": {
+              "cache_key": "107785_1797893824",
+              "m": "ready",
+              "preview": "broken",
+              "sm": "ready",
+              "unit_id": 107785,
+              "xl": "ready"
+            }
+          },
+          "filename": "IMG_107785.HEIC",
+          "filesize": 1344337,
+          "folder_id": 2286,
+          "id": 107785,
+          "indexed_time": 1766080621995,
+          "owner_user_id": 1,
+          "time": 1766080294,
+          "type": "photo"
+        }
+      ]
+    },
+    "success": true
+  }
+}

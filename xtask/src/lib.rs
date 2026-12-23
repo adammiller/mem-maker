@@ -10,7 +10,10 @@
 pub mod exif;
 pub mod fixtures;
 pub mod rng;
+pub mod sanitize;
 pub mod scene;
+pub mod scrub;
+pub mod synology;
 
 pub use fixtures::{
     GenerateOptions, expected_json_bytes, fixtures_dir, generate_all, manifest_json_bytes,

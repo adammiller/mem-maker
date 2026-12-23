@@ -1,0 +1,117 @@
+{
+  "request": {
+    "album_id": 8,
+    "api": "SYNO.Foto.Browse.Item",
+    "limit": 10,
+    "method": "list",
+    "offset": 0,
+    "version": 2
+  },
+  "response": {
+    "data": {
+      "list": [
+        {
+          "filename": "IMG_106833.HEIC",
+          "filesize": 3782528,
+          "folder_id": 2286,
+          "id": 106833,
+          "indexed_time": 1765378850622,
+          "owner_user_id": 1,
+          "time": 1765290136,
+          "type": "photo"
+        },
+        {
+          "filename": "IMG_106818.HEIC",
+          "filesize": 5405526,
+          "folder_id": 2286,
+          "id": 106818,
+          "indexed_time": 1765299431854,
+          "owner_user_id": 1,
+          "time": 1765278337,
+          "type": "photo"
+        },
+        {
+          "filename": "IMG_106808.HEIC",
+          "filesize": 4098198,
+          "folder_id": 2286,
+          "id": 106808,
+          "indexed_time": 1765281441585,
+          "owner_user_id": 1,
+          "time": 1765273469,
+          "type": "photo"
+        },
+        {
+          "filename": "IMG_106784.HEIC",
+          "filesize": 4508485,
+          "folder_id": 2286,
+          "id": 106784,
+          "indexed_time": 1765209641344,
+          "owner_user_id": 1,
+          "time": 1765202018,
+          "type": "photo"
+        },
+        {
+          "filename": "IMG_106789.HEIC",
+          "filesize": 1447081,
+          "folder_id": 2286,
+          "id": 106789,
+          "indexed_time": 1765209669556,
+          "owner_user_id": 1,
+          "time": 1765201465,
+          "type": "photo"
+        },
+        {
+          "filename": "IMG_106779.HEIC",
+          "filesize": 2202507,
+          "folder_id": 2286,
+          "id": 106779,
+          "indexed_time": 1765208430426,
+          "owner_user_id": 1,
+          "time": 1765199976,
+          "type": "photo"
+        },
+        {
+          "filename": "IMG_106745.HEIC",
+          "filesize": 2490260,
+          "folder_id": 2286,
+          "id": 106745,
+          "indexed_time": 1764784777957,
+          "owner_user_id": 1,
+          "time": 1764782067,
+          "type": "photo"
+        },
+        {
+          "filename": "IMG_106743.HEIC",
+          "filesize": 6727334,
+          "folder_id": 2286,
+          "id": 106743,
+          "indexed_time": 1764774478487,
+          "owner_user_id": 1,
+          "time": 1764756249,
+          "type": "photo"
+        },
+        {
+          "filename": "IMG_106729.HEIC",
+          "filesize": 3375467,
+          "folder_id": 2286,
+          "id": 106729,
+          "indexed_time": 1764676757166,
+          "owner_user_id": 1,
+          "time": 1764670279,
+          "type": "photo"
+        },
+        {
+          "filename": "IMG_106702.HEIC",
+          "filesize": 2470770,
+          "folder_id": 2286,
+          "id": 106702,
+          "indexed_time": 1764676621944,
+          "owner_user_id": 1,
+          "time": 1764668548,
+          "type": "photo"
+        }
+      ]
+    },
+    "success": true
+  }
+}

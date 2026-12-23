@@ -1,0 +1,15 @@
+{
+  "request": {
+    "api": "SYNO.Foto.Browse.Item",
+    "limit": 1,
+    "method": "list",
+    "offset": 0,
+    "version": 2
+  },
+  "response": {
+    "error": {
+      "code": 119
+    },
+    "success": false
+  }
+}
