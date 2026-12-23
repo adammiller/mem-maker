@@ -1,0 +1,16 @@
+{
+  "request": {
+    "additional": "[\"thumbnail\"]",
+    "api": "SYNO.FotoTeam.Browse.Item",
+    "limit": 10,
+    "method": "list",
+    "offset": 0,
+    "version": 2
+  },
+  "response": {
+    "data": {
+      "list": []
+    },
+    "success": true
+  }
+}

@@ -13,6 +13,7 @@ const SECRET_KEYS: &[&str] = &[
     "cookie",
     "cookies",
     "session_id",
+    "cache_key",
 ];
 
 /// Replace secret values with a stable placeholder, recursively.

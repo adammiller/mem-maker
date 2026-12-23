@@ -129,9 +129,13 @@ pub fn record(options: &RecordOpts) -> Result<RecordSummary> {
         "api": "SYNO.Foto.Browse.Item", "version": 2, "method": "list",
         "offset": 0, "limit": options.limit, "additional": "[\"thumbnail\"]"
     });
+    // The thumbnail endpoint refuses a request without the item's own cache key
+    // (error 120), so the first item's key is kept from the listing.
+    let mut first_item: Option<(i64, String, i64)> = None;
     match get(&client, &format!("{base}entry.cgi"), &personal, Some(sid)) {
         Ok(response) => {
             record_personal_fields(&response, &mut summary);
+            first_item = thumbnail_key(&response);
             write_json(
                 &options.out,
                 "browse-item-personal",
@@ -166,7 +170,7 @@ pub fn record(options: &RecordOpts) -> Result<RecordSummary> {
 
     // 4. The timeline, which is what the app uses for a date range.
     let timeline = json!({
-        "api": "SYNO.Foto.Browse.Timeline", "version": 2, "method": "list",
+        "api": "SYNO.Foto.Browse.Timeline", "version": 3, "method": "list",
         "offset": 0, "limit": options.limit
     });
     match get(&client, &format!("{base}entry.cgi"), &timeline, Some(sid)) {
@@ -233,12 +237,12 @@ pub fn record(options: &RecordOpts) -> Result<RecordSummary> {
 
     // 6. One thumbnail per size: the bytes are what a fixture needs, the headers say whether a
     // missing id is a 404 or a JSON error, which is what the fall-through keys on.
-    let first_id = recorded_item_id(&options.out.join("browse-item-personal.json"));
-    if let Some(id) = first_id {
+    if let Some((id, cache_key, unit_id)) = first_item {
         for size in ["sm", "m", "xl"] {
             let params = json!({
                 "api": "SYNO.Foto.Thumbnail", "version": 2, "method": "get",
-                "id": id, "type": size, "size": size
+                "id": id, "type": size, "size": size,
+                "cache_key": cache_key, "unit_id": unit_id
             });
             match get_bytes(&client, &format!("{base}entry.cgi"), &params, Some(sid)) {
                 Ok((status, content_type, bytes)) => {
@@ -305,16 +309,14 @@ fn record_personal_fields(response: &Value, summary: &mut RecordSummary) {
     }
 }
 
-fn recorded_item_id(path: &Path) -> Option<i64> {
-    let bytes = std::fs::read(path).ok()?;
-    let document: Value = serde_json::from_slice(&bytes).ok()?;
-    document
-        .get("response")?
-        .get("data")?
-        .get("list")?
-        .get(0)?
-        .get("id")?
-        .as_i64()
+/// The id, thumbnail cache key and unit id of the first listed item.
+fn thumbnail_key(response: &Value) -> Option<(i64, String, i64)> {
+    let item = response.get("data")?.get("list")?.get(0)?;
+    let id = item.get("id")?.as_i64()?;
+    let thumbnail = item.get("additional")?.get("thumbnail")?;
+    let cache_key = thumbnail.get("cache_key")?.as_str()?.to_string();
+    let unit_id = thumbnail.get("unit_id")?.as_i64()?;
+    Some((id, cache_key, unit_id))
 }
 
 fn get(

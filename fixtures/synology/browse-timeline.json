@@ -1,0 +1,15 @@
+{
+  "request": {
+    "api": "SYNO.Foto.Browse.Timeline",
+    "limit": 10,
+    "method": "list",
+    "offset": 0,
+    "version": 2
+  },
+  "response": {
+    "error": {
+      "code": 103
+    },
+    "success": false
+  }
+}

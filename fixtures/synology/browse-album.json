@@ -1,0 +1,179 @@
+{
+  "request": {
+    "api": "SYNO.Foto.Browse.Album",
+    "limit": 50,
+    "method": "list",
+    "offset": 0,
+    "version": 2
+  },
+  "response": {
+    "data": {
+      "list": [
+        {
+          "cant_migrate_condition": {},
+          "condition": {},
+          "create_time": 1797279105,
+          "end_time": 1797085335,
+          "freeze_album": false,
+          "id": 8,
+          "item_count": 334,
+          "name": "2026",
+          "owner_user_id": 1,
+          "passphrase": "",
+          "shared": false,
+          "sort_by": "default",
+          "sort_direction": "default",
+          "start_time": 1767463141,
+          "temporary_shared": false,
+          "type": "normal",
+          "version": 608560
+        },
+        {
+          "condition": {
+            "item_type": [
+              4,
+              3,
+              0,
+              2
+            ],
+            "time": [
+              {
+                "end_time": 1798761599,
+                "start_time": 1767225600
+              }
+            ],
+            "user_id": 1
+          },
+          "create_time": 1797279034,
+          "end_time": 1797245162,
+          "id": 7,
+          "item_count": 4166,
+          "name": "2026",
+          "owner_user_id": 1,
+          "passphrase": "",
+          "shared": false,
+          "sort_by": "default",
+          "sort_direction": "default",
+          "start_time": 1767260282,
+          "type": "condition",
+          "version": 606818
+        },
+        {
+          "cant_migrate_condition": {},
+          "condition": {},
+          "create_time": 1769344959,
+          "end_time": 1767463141,
+          "freeze_album": false,
+          "id": 6,
+          "item_count": 268,
+          "name": "2025",
+          "owner_user_id": 1,
+          "passphrase": "",
+          "shared": false,
+          "sort_by": "default",
+          "sort_direction": "default",
+          "start_time": 1735070634,
+          "temporary_shared": false,
+          "type": "normal",
+          "version": 576176
+        },
+        {
+          "cant_migrate_condition": {},
+          "condition": {},
+          "create_time": 1708867289,
+          "end_time": 1717228855,
+          "freeze_album": false,
+          "id": 5,
+          "item_count": 190,
+          "name": "Miles Grad Album",
+          "owner_user_id": 1,
+          "passphrase": "",
+          "shared": false,
+          "sort_by": "default",
+          "sort_direction": "default",
+          "start_time": 1121545324,
+          "temporary_shared": false,
+          "type": "normal",
+          "version": 522890
+        },
+        {
+          "cant_migrate_condition": {},
+          "condition": {},
+          "create_time": 1706012538,
+          "end_time": 1685640491,
+          "freeze_album": false,
+          "id": 4,
+          "item_count": 48,
+          "name": "everett",
+          "owner_user_id": 1,
+          "passphrase": "NYvn9LCTN",
+          "shared": true,
+          "sort_by": "default",
+          "sort_direction": "default",
+          "start_time": 1592758086,
+          "temporary_shared": false,
+          "type": "normal",
+          "version": 512684
+        },
+        {
+          "cant_migrate_condition": {},
+          "condition": {},
+          "create_time": 1701793364,
+          "end_time": 1701592723,
+          "freeze_album": false,
+          "id": 3,
+          "item_count": 268,
+          "name": "2023 Photo Book",
+          "owner_user_id": 1,
+          "passphrase": "",
+          "shared": false,
+          "sort_by": "default",
+          "sort_direction": "default",
+          "start_time": 1672137966,
+          "temporary_shared": false,
+          "type": "normal",
+          "version": 504538
+        },
+        {
+          "cant_migrate_condition": {},
+          "condition": {},
+          "create_time": 1701778293,
+          "end_time": 1701539433,
+          "freeze_album": false,
+          "id": 2,
+          "item_count": 155,
+          "name": "Christmas",
+          "owner_user_id": 1,
+          "passphrase": "",
+          "shared": false,
+          "sort_by": "default",
+          "sort_direction": "default",
+          "start_time": 1293619234,
+          "temporary_shared": false,
+          "type": "normal",
+          "version": 503286
+        },
+        {
+          "cant_migrate_condition": {},
+          "condition": {},
+          "create_time": 1698776871,
+          "end_time": 1423227818,
+          "freeze_album": false,
+          "id": 1,
+          "item_count": 517,
+          "name": "Gus",
+          "owner_user_id": 1,
+          "passphrase": "",
+          "shared": false,
+          "sort_by": "default",
+          "sort_direction": "default",
+          "start_time": 1385829766,
+          "temporary_shared": false,
+          "type": "normal",
+          "version": 495388
+        }
+      ]
+    },
+    "success": true
+  }
+}

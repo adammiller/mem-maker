@@ -1,0 +1,15 @@
+{
+  "request": {
+    "api": "SYNO.Foto.Thumbnail",
+    "id": 107793,
+    "method": "get",
+    "size": "xl",
+    "type": "xl",
+    "version": 2
+  },
+  "response": {
+    "bytes": 88,
+    "content_type": "application/json; charset=\"UTF-8\"",
+    "status": 200
+  }
+}
