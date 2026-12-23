@@ -351,6 +351,50 @@ fn passing_the_cap_evicts_the_least_recently_used() {
     assert!(index.preview_bytes().expect("bytes") <= preview_bytes * 5 / 2);
 }
 
+/// The cache evicts, and eviction is the only deletion in the project. A catalog row pointing
+/// outside the cache root must lose its row but not its file — the library is never a target.
+#[test]
+fn eviction_never_deletes_a_file_outside_the_cache() {
+    let harness = Harness::new();
+    let mut index = harness.index();
+    let source = harness.source();
+    let chain = DecoderChain::standard();
+
+    let victim = harness.photo(&index, "jpeg/harbor_01.jpg");
+    let other = harness.photo(&index, "jpeg/harbor_02.jpg");
+
+    let outside = harness.library.join("precious.txt");
+    fs::write(&outside, b"do not delete me").expect("write a file outside the cache");
+
+    // A row claiming a huge preview outside the cache, older than anything else.
+    index
+        .put_preview(
+            victim.id,
+            "grid",
+            &outside.to_string_lossy(),
+            5_000_000,
+            "decoded",
+            0,
+        )
+        .expect("a poisoned row");
+
+    let cache = harness.cache().with_cap(20_000);
+    cache
+        .ensure(&source, &mut index, &other, GRID, &chain, 10)
+        .expect("preview");
+
+    assert!(outside.exists(), "a file outside the cache was deleted");
+    assert_eq!(
+        fs::read(&outside).expect("read"),
+        b"do not delete me",
+        "and it was not modified"
+    );
+    assert!(
+        index.preview(victim.id, "grid").expect("query").is_none(),
+        "the bad row is dropped from the catalog"
+    );
+}
+
 #[test]
 fn the_grid_preview_is_thumbhashed_so_a_grid_can_paint_first() {
     let harness = Harness::new();

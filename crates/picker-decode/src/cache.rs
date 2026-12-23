@@ -238,16 +238,29 @@ impl PreviewCache {
     }
 
     /// Drop least recently used previews until the cache is inside its cap.
+    ///
+    /// This is the only place in the project that deletes a file, so it refuses to touch anything
+    /// that is not inside the cache directory. A row that somehow points elsewhere — a hand-edited
+    /// catalog, a moved cache root — is dropped from the catalog and its file is left alone. The
+    /// library itself can therefore never be affected by eviction, however wrong the catalog is.
     fn evict(&self, index: &mut Index) -> Result<()> {
         let mut total = index.preview_bytes()?;
         if total <= self.cap_bytes {
             return Ok(());
         }
+        // If the cache root cannot be resolved, delete nothing at all.
+        let Ok(root) = fs::canonicalize(&self.root) else {
+            return Ok(());
+        };
         for row in index.previews_by_last_used()? {
             if total <= self.cap_bytes {
                 break;
             }
-            let _ = fs::remove_file(&row.path);
+            if let Ok(target) = fs::canonicalize(&row.path) {
+                if target.starts_with(&root) {
+                    let _ = fs::remove_file(&target);
+                }
+            }
             index.delete_preview(row.photo_id, &row.size)?;
             total = total.saturating_sub(row.bytes);
         }
